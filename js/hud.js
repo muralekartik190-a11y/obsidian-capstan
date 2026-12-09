@@ -40,6 +40,11 @@ export class HUD {
     ctx.fillText(`${Math.round(game.capstan.ropeLength)}m`, 78, 82);
     ctx.fillText('HAUL', 143, 82);
     ctx.fillText(`${game.elapsed.toFixed(1)}s`, 188, 82);
+    const haul = Math.max(0, Math.min(1, (640 - game.capstan.ropeLength) / (640 - game.capstan.minimumRopeLength)));
+    ctx.fillStyle = '#526762'; ctx.fillRect(40, 91, 170, 4);
+    ctx.fillStyle = '#d2bc83'; ctx.fillRect(40, 91, 170 * haul, 4);
+    ctx.fillStyle = '#9eb2a4'; ctx.font = '8px Consolas, monospace';
+    ctx.fillText(`RATCHET ${Math.round(haul * 100)}%`, 216, 95);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#a9b8a9';
     ctx.fillText('ESC  PAUSE', 930, 38);

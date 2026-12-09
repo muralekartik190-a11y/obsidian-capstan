@@ -8,7 +8,9 @@ export function updateBargePhysics(barge, capstan, current, dt) {
   const tautness = distance - capstan.ropeLength;
   if (tautness > 0) {
     const directionX = (barge.x - 42 - capstan.x) / distance;
-    const pull = Math.min(tautness * 16, 190);
+    // The moving chain constrains the hull continuously; shortening it at each
+    // ratchet stroke therefore accelerates the barge through this force path.
+    const pull = Math.min(tautness * 22, 220);
     barge.vx -= directionX * pull * dt;
   }
   barge.vx += current.horizontalAt(barge.x, barge.y) * dt;

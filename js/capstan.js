@@ -29,6 +29,8 @@ export class Capstan {
     this.strokeElapsed = 0;
     this.strokeCooldown = 0;
     this.strokeStep = 20;
+    this.strokeQuality = 1;
+    this.pawlFlash = 0;
     this.strokeAngle = Math.PI / 6;
     this.rotationSteps = 0;
     this.chainFullReported = false;
@@ -60,6 +62,7 @@ export class Capstan {
     this.feedbackTime = Math.max(0, this.feedbackTime - dt);
     this.strokeCooldown = Math.max(0, this.strokeCooldown - dt);
     this.lastTension = this.measureTension(barge);
+    this.pawlFlash = Math.max(0, this.pawlFlash - dt);
 
     if (this.strokeActive) this.advanceStroke(dt);
 
@@ -135,10 +138,14 @@ export class Capstan {
     this.strokeElapsed = 0;
     this.strokeActive = true;
     this.strokeCooldown = .2;
-    this.ropeLength = Math.max(this.minimumRopeLength, this.ropeLength - this.strokeStep);
+    const overload = Math.min(.72, this.lastTension / 150);
+    this.strokeQuality = Math.max(.28, 1 - overload);
+    this.ropeLength = Math.max(this.minimumRopeLength, this.ropeLength - this.strokeStep * this.strokeQuality);
     this.rotationSteps += 1;
+    this.strokeSequence = (this.strokeSequence || 0) + 1;
     this.lastTension = this.measureTension(barge);
     this.setState('rotating');
+    this.pawlFlash = .18;
     this.setFeedback(`RATCHET STEP ${this.rotationSteps}  ·  CHAIN IN`, .42);
   }
 
@@ -159,7 +166,7 @@ export class Capstan {
     const stateColor = this.available ? STATE_COLORS[this.state] : '#d77962';
     const rotating = this.state === 'rotating';
     const released = this.state === 'released';
-    const pawlLift = rotating ? Math.sin(this.stateTime * 32) * 2 : released ? 6 : 0;
+    const pawlLift = rotating ? Math.sin(this.stateTime * 32) * 2 : released ? 6 : this.pawlFlash > 0 ? 3 : 0;
 
     ctx.save();
     ctx.translate(this.x, this.y);

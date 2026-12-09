@@ -27,6 +27,8 @@ export class Game {
     this.progression = new Progression();
     this.elapsed = 0;
     this.time = 0;
+    this.lastRatchetSoundStep = 0;
+    this.audioContext = null;
     this.lastFrame = 0;
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
@@ -111,6 +113,10 @@ export class Game {
         engaged: this.player.interacting,
         ratchetDown: this.player.cranking,
       }, this.barge);
+      if (this.capstan.rotationSteps > this.lastRatchetSoundStep) {
+        this.lastRatchetSoundStep = this.capstan.rotationSteps;
+        this.playRatchetSound();
+      }
       this.chain.update(dt, this.player.cranking);
       updateBargePhysics(this.barge, this.capstan, this.current, dt);
       checkBargeHazards(this.barge, this.hazards, dt);
@@ -121,6 +127,24 @@ export class Game {
         this.progression.record(this.elapsed);
       }
     }
+  }
+
+  playRatchetSound() {
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      this.audioContext ||= new Audio();
+      if (this.audioContext.state === 'suspended') this.audioContext.resume();
+      const osc = this.audioContext.createOscillator();
+      const gain = this.audioContext.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1150, this.audioContext.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(420, this.audioContext.currentTime + .045);
+      gain.gain.setValueAtTime(.045, this.audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, this.audioContext.currentTime + .055);
+      osc.connect(gain); gain.connect(this.audioContext.destination);
+      osc.start(); osc.stop(this.audioContext.currentTime + .06);
+    } catch { /* Audio is optional; gameplay remains fully functional. */ }
   }
 
   handleGlobalInput() {
