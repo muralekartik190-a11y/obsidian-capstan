@@ -1,7 +1,7 @@
 const PROFILES = [
   { base: 12, variation: 3, surge: 5, changeRate: .10, surgeEvery: 17, surgeLength: 2.6, predictability: .9 },
   { base: 20, variation: 8, surge: 14, changeRate: .22, surgeEvery: 13, surgeLength: 3.2, predictability: .55 },
-  { base: 28, variation: 14, surge: 25, changeRate: .38, surgeEvery: 9, surgeLength: 4.0, predictability: .25 },
+  { base: 34, variation: 8, surge: 26, changeRate: .22, surgeEvery: 13, surgeLength: 3.5, predictability: .65 },
 ];
 
 export class Current {
@@ -11,12 +11,14 @@ export class Current {
     this.time = 0; this.angle = 0; this.targetAngle = 0;
     this.strength = this.profile.base; this.targetStrength = this.profile.base;
     this.surge = 0; this.nextChange = 4; this.nextSurge = this.profile.surgeEvery;
+    this.surgeWarning = 0;
     this.particles = Array.from({ length: 44 }, (_, i) => ({ x: (i * 197 + 31) % 960, y: 283 + ((i * 83) % 188), speed: 20 + (i % 5) * 7, length: 8 + (i % 4) * 3 }));
   }
 
   update(dt) {
     this.time += dt;
     const p = this.profile;
+    this.surgeWarning = this.level >= 3 ? Math.max(0, 3 - (this.nextSurge - this.time)) : 0;
     if (this.time >= this.nextChange) {
       const unpredictability = 1 - p.predictability;
       this.targetAngle += (Math.random() - .5) * (.25 + unpredictability * .85);
@@ -26,6 +28,7 @@ export class Current {
     }
     if (this.time >= this.nextSurge) {
       this.surge = p.surge;
+      this.surgeWarning = 0;
       this.nextSurge = this.time + p.surgeEvery * (.55 + Math.random() * (1.2 + (1-p.predictability)));
     }
     this.surge *= Math.exp(-dt / p.surgeLength);

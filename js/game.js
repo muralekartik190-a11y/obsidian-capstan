@@ -83,8 +83,8 @@ export class Game {
     if (this.state === 'playing') {
       this.elapsed += dt;
       this.player.update(this.input, dt, this.platforms, this.ladder, this.capstan);
-      if (this.levelNumber === 2) {
-        const next = this.barge.x < 350 ? 2 : this.barge.x < 610 ? 1 : 0;
+      if (this.levelNumber >= 2) {
+        const next = this.levelNumber === 3 ? (this.barge.x < 300 ? 2 : this.barge.x < 650 ? 1 : 0) : (this.barge.x < 350 ? 2 : this.barge.x < 610 ? 1 : 0);
         if (next !== this.stationIndex) {
           this.stationIndex = next;
           this.player.interacting = false;
@@ -207,7 +207,7 @@ export class Game {
   }
 
   begin() {
-    if (this.state === 'won') this.levelNumber = Math.min(2, this.levelNumber + 1);
+    if (this.state === 'won') this.levelNumber = Math.min(3, this.levelNumber + 1);
     this.resetLevel();
     this.state = 'playing';
   }
@@ -228,7 +228,7 @@ export class Game {
     for (const hazard of this.hazards) hazard.render(ctx);
     this.chain.render(ctx);
     this.capstan.render(ctx, this.player.nearCapstan, this.player.cranking);
-    if (this.levelNumber === 2) this.capstans.forEach((station, i) => { if (i !== this.stationIndex) station.render(ctx, false); });
+    if (this.levelNumber >= 2) this.capstans.forEach((station, i) => { if (i !== this.stationIndex) station.render(ctx, false); });
     this.barge.render(ctx, this.time);
     this.player.render(ctx);
     this.fog.render(ctx);

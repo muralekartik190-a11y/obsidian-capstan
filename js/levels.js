@@ -12,11 +12,18 @@ export function createLevel(level = 1) {
     hazards: [],
   };
   if (level === 1) return base;
-  return { ...base,
+  if (level === 2) return { ...base,
     start: { x: 850, y: 360 },
     capstan: { x: 132, y: 355 },
     capstans: [{ x: 132, y: 355 }, { x: 430, y: 395 }, { x: 690, y: 350 }],
     anchors: [{ x: 160, y: 356 }, { x: 458, y: 395 }, { x: 718, y: 350 }],
     target: { x: 170, y: 356, width: 112, height: 84, requiredSpeed: 10, settleTime: 1.4 },
+  };
+  return { ...base,
+    start: { x: 900, y: 370 },
+    capstan: { x: 132, y: 355 },
+    capstans: [{x:132,y:355},{x:470,y:395},{x:760,y:350}],
+    anchors: [{x:160,y:356},{x:498,y:395},{x:788,y:350}],
+    target: {x:150,y:356,width:78,height:54,requiredSpeed:8,settleTime:1.5},
   };
 }
