@@ -82,6 +82,7 @@ export class Game {
     this.handleGlobalInput();
     if (this.state === 'playing') {
       this.elapsed += dt;
+      for (const hazard of this.hazards) hazard.update?.(dt);
       this.player.update(this.input, dt, this.platforms, this.ladder, this.capstan);
       if (this.levelNumber >= 2) {
         const next = this.levelNumber === 3 ? (this.barge.x < 300 ? 2 : this.barge.x < 650 ? 1 : 0) : (this.barge.x < 350 ? 2 : this.barge.x < 610 ? 1 : 0);
@@ -127,6 +128,8 @@ export class Game {
         }
       }
       if (!nearCapstan || this.player.onLadder) this.player.interacting = false;
+      const threatened = this.hazards.find(h => h.kind === 'cleavage' && h.dangerous && this.collisions.overlaps(this.player.bounds,h.bounds));
+      if (threatened) { this.player.interacting=false; this.player.notice='CLEAVAGE ACTIVE — MOVE TO SAFE GROUND'; this.player.noticeTime=1; }
       if (!this.capstan.available) this.player.interacting = false;
 
       const repositioning = this.input.isDown('a', 'd', 'arrowleft', 'arrowright');
@@ -207,7 +210,7 @@ export class Game {
   }
 
   begin() {
-    if (this.state === 'won') this.levelNumber = Math.min(3, this.levelNumber + 1);
+    if (this.state === 'won') this.levelNumber = Math.min(4, this.levelNumber + 1);
     this.resetLevel();
     this.state = 'playing';
   }

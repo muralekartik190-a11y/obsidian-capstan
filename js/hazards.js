@@ -42,3 +42,25 @@ export class Hazard {
     ctx.restore();
   }
 }
+
+export class CleavagePlane extends Hazard {
+  constructor(x, y, width, height, offset = 0) {
+    super(x,y,width,height,12,'cleavage'); this.phaseTime = 0; this.offset = offset; this.phase = 'safe';
+  }
+  update(dt) {
+    this.phaseTime += dt + (this.offset && this.phaseTime === 0 ? this.offset : 0);
+    const cycle = this.phaseTime % 18;
+    this.phase = cycle < 10 ? 'safe' : cycle < 14 ? 'warning' : cycle < 16.5 ? 'active' : 'cooldown';
+  }
+  get dangerous() { return this.phase === 'active'; }
+  get warning() { return this.phase === 'warning'; }
+  render(ctx) {
+    super.render(ctx);
+    ctx.save(); ctx.translate(this.x,this.y);
+    ctx.strokeStyle = this.dangerous ? '#ff704d' : this.warning ? '#f0c56e' : 'rgba(202,225,216,.52)';
+    ctx.lineWidth = this.dangerous ? 4 : 2; ctx.setLineDash(this.phase === 'warning' ? [5,4] : []);
+    ctx.beginPath(); ctx.moveTo(-this.width*.48,-this.height*.48); ctx.lineTo(-this.width*.1,-this.height*.08); ctx.lineTo(this.width*.15,-this.height*.2); ctx.lineTo(this.width*.48,this.height*.48); ctx.stroke();
+    if (this.warning || this.dangerous) { ctx.fillStyle=this.dangerous?'rgba(255,82,56,.22)':'rgba(240,197,110,.14)'; ctx.fillRect(-this.width/2,-this.height/2,this.width,this.height); }
+    ctx.restore();
+  }
+}
