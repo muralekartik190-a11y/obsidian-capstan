@@ -4,6 +4,10 @@ export class Barge {
     this.y = config.y ?? 360;
     this.vx = 0;
     this.vy = 0;
+    this.accelerationX = 0; this.accelerationY = 0;
+    this.mass = 8.5; this.friction = 0.22; this.waterResistance = 0.48;
+    this.chainStiffness = 30; this.maxChainForce = 310; this.currentScale = 1;
+    this.chainTension = 0; this.wakeStrength = 0;
     this.width = 124;
     this.height = 54;
     this.hull = 100;
@@ -23,6 +27,14 @@ export class Barge {
 
   render(ctx, time) {
     ctx.save();
+    const wake = this.wakeStrength || 0;
+    ctx.strokeStyle = `rgba(166, 218, 202, ${.12 + wake * .23})`;
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 3; i++) {
+      const phase = time * (2.2 + i * .3) + i * 1.7;
+      const spread = 67 + i * 12 + Math.sin(phase) * 4 + wake * 10;
+      ctx.beginPath(); ctx.ellipse(this.x - 18, this.y + 17, spread, 7 + i * 2, 0, .12, Math.PI * 1.88); ctx.stroke();
+    }
     ctx.translate(this.x, this.y + Math.sin(time * 2.2) * 2);
     ctx.fillStyle = 'rgba(7, 16, 19, .45)';
     ctx.beginPath(); ctx.ellipse(0, 27, 68, 11, 0, 0, Math.PI * 2); ctx.fill();

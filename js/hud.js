@@ -45,6 +45,10 @@ export class HUD {
     ctx.fillStyle = '#d2bc83'; ctx.fillRect(40, 91, 170 * haul, 4);
     ctx.fillStyle = '#9eb2a4'; ctx.font = '8px Consolas, monospace';
     ctx.fillText(`RATCHET ${Math.round(haul * 100)}%`, 216, 95);
+    if (game.barge.chainTension > game.barge.maxChainForce * .72) {
+      ctx.fillStyle = '#e59a7d'; ctx.font = 'bold 9px Consolas, monospace';
+      ctx.fillText('CHAIN TENSION HIGH', 40, 108);
+    }
     ctx.textAlign = 'right';
     ctx.fillStyle = '#a9b8a9';
     ctx.fillText('ESC  PAUSE', 930, 38);

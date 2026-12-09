@@ -117,7 +117,7 @@ export class Game {
         this.lastRatchetSoundStep = this.capstan.rotationSteps;
         this.playRatchetSound();
       }
-      updateBargePhysics(this.barge, this.capstan, this.current, dt, this.chain);
+      updateBargePhysics(this.barge, this.capstan, this.current, dt, this.chain, this.hazards);
       const chainEnd = { x: this.barge.x - 42, y: this.barge.y - 20 };
       this.chain.update(dt, this.capstan.chainAttachment, chainEnd, this.capstan.ropeLength, this.player.cranking, this.hazards);
       checkBargeHazards(this.barge, this.hazards, dt);
