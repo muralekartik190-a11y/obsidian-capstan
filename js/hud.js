@@ -53,6 +53,13 @@ export class HUD {
     ctx.fillStyle = '#a9b8a9';
     ctx.fillText('ESC  PAUSE', 930, 38);
     ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(8, 22, 25, .75)'; ctx.fillRect(748, 101, 188, 30);
+    ctx.strokeStyle = 'rgba(171,190,160,.24)'; ctx.strokeRect(748, 101, 188, 30);
+    ctx.fillStyle = '#b9cfb8'; ctx.font = '9px Consolas, monospace';
+    ctx.fillText(`CURRENT ${game.current.directionText()}  ${Math.round(game.current.magnitude)} u`, 760, 120);
+    if (game.current.surge > game.current.profile.surge * .35) {
+      ctx.fillStyle = '#e5c27b'; ctx.fillText('SURGE', 883, 120);
+    }
 
     const stateColors = {
       idle: '#65736e',
