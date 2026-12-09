@@ -12,7 +12,7 @@ export class Current {
     this.strength = this.profile.base; this.targetStrength = this.profile.base;
     this.surge = 0; this.nextChange = 4; this.nextSurge = this.profile.surgeEvery;
     this.surgeWarning = 0;
-    this.particles = Array.from({ length: 44 }, (_, i) => ({ x: (i * 197 + 31) % 960, y: 283 + ((i * 83) % 188), speed: 20 + (i % 5) * 7, length: 8 + (i % 4) * 3 }));
+    this.particles = Array.from({ length: 54 }, (_, i) => ({ x: (i * 197 + 31) % 960, y: 283 + ((i * 83) % 188), speed: 20 + (i % 5) * 7, length: 8 + (i % 4) * 3 }));
   }
 
   update(dt) {

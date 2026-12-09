@@ -49,6 +49,9 @@ export class Game {
     this.capstans = (level.capstans || [level.capstan]).map((p) => new Capstan(p.x, p.y));
     this.stationIndex = 0;
     this.barge = new Barge(level.start);
+    const initialAttach = { x: this.barge.x - 42, y: this.barge.y - 20 };
+    const initialSpan = Math.hypot(initialAttach.x-this.capstan.chainAttachment.x, initialAttach.y-this.capstan.chainAttachment.y);
+    this.capstan.ropeLength = Math.max(this.capstan.ropeLength, initialSpan + 12);
     this.chain = new Chain();
     this.hazards = level.hazards;
     this.tutorialStep = 0;
@@ -65,6 +68,7 @@ export class Game {
     if (this.levelNumber >= 2) this.platforms = [{ id:'haul-route', left:22, right:938, top:388 }, { id:'upper-route', left:88, right:900, top:288 }];
     this.ladder = level.ladder;
     this.elapsed = 0;
+    this.lastRatchetSoundStep = 0;
   }
 
   startLoop() {
@@ -172,7 +176,7 @@ export class Game {
       if (this.levelNumber === 5 && this.fog.targetVisibilityAt(this.target.x,this.target.y) < 18) { this.state='lost'; this.player.notice='TARGET LOST IN FOG'; }
       if (this.barge.hull <= 0 || this.barge.x > WIDTH + 90 || this.barge.y < 280 || this.barge.y > 460) {
         this.state = 'lost';
-      } else if (this.targetProgress >= 1) {
+      } else if (this.state === 'playing' && this.targetProgress >= 1) {
         if (this.levelNumber === 5 && this.targetStage < this.targets.length - 1) {
           this.targetStage++; this.target = this.targets[this.targetStage]; this.targetHold=0; this.targetProgress=0;
           this.player.notice='STAGE 1 SECURED — FINAL TARGET'; this.player.noticeTime=3;
@@ -223,7 +227,6 @@ export class Game {
     if (this.input.pointer.justPressed) {
       const action = this.hud.hitTest(this.input.pointer.x, this.input.pointer.y, this.state);
       if (action === 'levels') this.state = 'level-select';
-      if (action === 'continue') { this.levelNumber=this.progression.unlockedLevel; this.resetLevel(); this.state='playing'; }
       if (action === 'reset-progress' && window.confirm('Reset all completed levels and return to Level 1?')) { this.progression.reset(); this.unlockedLevel=1; this.levelNumber=1; }
       if (action === 'menu') this.state='menu';
       if (action === 'continue') { this.levelNumber=this.progression.unlockedLevel; this.resetLevel(); this.state='playing'; }

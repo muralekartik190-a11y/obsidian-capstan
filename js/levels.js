@@ -5,7 +5,7 @@ export function createLevel(level = 1) {
     start: { x: 785, y: 360 },
     capstan: { x: 132, y: 355 },
     dock: { x: 176, y: 356, width: 168, height: 102 },
-    target: { x: 176, y: 356, width: 98, height: 70, requiredSpeed: 13, settleTime: 1.1 },
+    target: { x: 176, y: 356, width: 138, height: 70, requiredSpeed: 13, settleTime: 1.1 },
     platforms: [
       { id: 'station', left: 22, right: 246, top: 388 },
       { id: 'quay', left: 88, right: 267, top: 288 },
@@ -19,7 +19,7 @@ export function createLevel(level = 1) {
     capstan: { x: 132, y: 355 },
     capstans: [{ x: 132, y: 355 }, { x: 430, y: 395 }, { x: 690, y: 350 }],
     anchors: [{ x: 160, y: 356 }, { x: 458, y: 395 }, { x: 718, y: 350 }],
-    target: { x: 170, y: 356, width: 112, height: 84, requiredSpeed: 10, settleTime: 1.4 },
+    target: { x: 170, y: 356, width: 138, height: 84, requiredSpeed: 10, settleTime: 1.4 },
   };
   if (level === 3) return { ...base,
     start: { x: 900, y: 370 },

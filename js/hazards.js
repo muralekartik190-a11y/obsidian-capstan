@@ -61,6 +61,11 @@ export class CleavagePlane extends Hazard {
     ctx.lineWidth = this.dangerous ? 4 : 2; ctx.setLineDash(this.phase === 'warning' ? [5,4] : []);
     ctx.beginPath(); ctx.moveTo(-this.width*.48,-this.height*.48); ctx.lineTo(-this.width*.1,-this.height*.08); ctx.lineTo(this.width*.15,-this.height*.2); ctx.lineTo(this.width*.48,this.height*.48); ctx.stroke();
     if (this.warning || this.dangerous) { ctx.fillStyle=this.dangerous?'rgba(255,82,56,.22)':'rgba(240,197,110,.14)'; ctx.fillRect(-this.width/2,-this.height/2,this.width,this.height); }
+    if (this.phase === 'cooldown') {
+      const burst = this.phaseTime % 18 - 16.5;
+      ctx.fillStyle='rgba(232,176,117,.78)';
+      for(let i=0;i<7;i++) { const a=i*Math.PI*2/7 + this.offset; const r=10+burst*18; ctx.fillRect(Math.cos(a)*r-2,Math.sin(a)*r-2,4,4); }
+    }
     ctx.restore();
   }
 }

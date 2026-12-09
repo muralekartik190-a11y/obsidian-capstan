@@ -95,6 +95,10 @@ export class HUD {
       ctx.fillText(`STATION ${game.stationIndex+1}/3  ·  HAUL TO NEXT WINCH`,760,224);
       ctx.fillText(`FOG LIMIT ${Math.max(0,Math.round(game.fog.visibility-28))}%`,760,237);
     }
+    if (game.levelNumber === 4) {
+      const plane = game.hazards.find(h => h.kind === 'cleavage' && (h.warning || h.dangerous));
+      if (plane) { ctx.fillStyle=plane.dangerous?'#ef8065':'#e5c27b'; ctx.font='bold 9px Consolas, monospace'; ctx.fillText(plane.dangerous?'CLEAVAGE ACTIVE — CLEAR THE LINE':'FRACTURE WARNING — REPOSITION',760,224); }
+    }
     if (game.levelNumber === 5) {
       ctx.fillStyle='#e5c27b'; ctx.font='bold 9px Consolas, monospace';
       ctx.fillText(`FINAL QUARRY · TARGET ${game.targetStage+1}/${game.targets.length} · STATION ${game.stationIndex+1}/3`,760,224);
