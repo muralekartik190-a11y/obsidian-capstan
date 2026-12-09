@@ -7,13 +7,14 @@ export class HUD {
 
   hitTest(x, y, state) {
     if (state === 'level-select') {
+      if (y >= 505 && x >= 350 && x <= 610) return x < 480 ? 'menu' : 'reset-progress';
       const index = Math.floor((y - 260) / 48);
       return x >= 350 && x <= 610 && index >= 0 && index < 5 ? `level-${index+1}` : null;
     }
     if (state === 'playing' && x >= 884 && y >= 18 && y <= 42) return 'restart';
     const b = this.actionButton;
     if (x < b.x || x > b.x + b.width || y < b.y || y > b.y + b.height) return null;
-    if (state === 'menu') return x >= 362 && x <= 598 ? 'levels' : null;
+    if (state === 'menu') return y >= 375 && y <= 429 ? 'continue' : y >= 440 && y <= 495 ? 'levels' : null;
     if (state === 'paused') return 'resume';
     if (state === 'won' || state === 'lost') return 'restart';
     return null;
@@ -25,7 +26,7 @@ export class HUD {
       return;
     }
     if (game.state === 'level-select') { this.renderLevelSelect(ctx, game); return; }
-    if (game.state === 'menu') this.renderPanel(ctx, 'VITRIC-EDGE', 'CAPSTAN RUN', 'Haul the barge through the obsidian quarry.', 'BEGIN THE HAUL', 'A / D MOVE  ·  W / S CLIMB  ·  E ENGAGE  ·  SPACE RATCHET');
+    if (game.state === 'menu') { this.renderPanel(ctx, 'VITRIC-EDGE', 'CAPSTAN RUN', `Highest unlocked passage: Level ${game.progression.unlockedLevel}.`, 'CONTINUE', 'SELECT A LEVEL BELOW'); ctx.save(); ctx.fillStyle='#d1be82'; ctx.fillRect(362,440,236,54); ctx.fillStyle='#182a29'; ctx.font='800 12px Consolas, monospace'; ctx.textAlign='center'; ctx.fillText('LEVEL SELECT',480,473); ctx.restore(); }
     if (game.state === 'paused') this.renderPanel(ctx, 'PAUSED', 'THE CURRENT HOLDS', 'Take a breath. The chain is still yours.', 'RESUME VOYAGE', 'PRESS ESC TO RETURN TO THE WATER');
     if (game.state === 'won') this.renderPanel(ctx, game.finalVictory ? 'QUARRY CONQUERED' : 'PASSAGE CLEARED', game.finalVictory ? 'THE FINAL HAUL' : 'THE QUAY IS YOURS', `Haul time  ${game.elapsed.toFixed(1)}s     Hull  ${Math.ceil(game.barge.hull)}%`, 'PLAY AGAIN', 'BEST HAUL  ' + game.progression.bestTimeText());
     if (game.state === 'lost') this.renderPanel(ctx, 'CHAIN ADRIFT', 'THE BARGE IS LOST', 'The glasswater has taken its toll.', 'TRY AGAIN', 'A CLEARER LINE MAY CARRY YOU THROUGH');
@@ -140,6 +141,7 @@ export class HUD {
     ctx.save();
     const names=['Quarry Introduction','Multi-Node Quarry','Current Pressure','Shattering Quarry','Final Quarry Challenge'];
     for(let i=0;i<5;i++) { const y=260+i*48, unlocked=i<=(game.unlockedLevel||1); ctx.fillStyle=unlocked?'#334844':'#202c2c'; ctx.fillRect(350,y,260,38); ctx.strokeStyle=unlocked?'#bdad72':'#59625d'; ctx.strokeRect(350,y,260,38); ctx.fillStyle=unlocked?'#eef0df':'#89918a'; ctx.textAlign='left'; ctx.font='11px Consolas, monospace'; ctx.fillText(`${i+1}. ${names[i]}${unlocked?'':'  ·  LOCKED'}`,364,y+24); }
+    ctx.fillStyle='#334844'; ctx.fillRect(350,505,125,36); ctx.fillRect(485,505,125,36); ctx.fillStyle='#eef0df'; ctx.textAlign='center'; ctx.font='10px Consolas, monospace'; ctx.fillText('MAIN MENU',412,528); ctx.fillText('RESET PROGRESS',547,528);
     ctx.restore();
   }
 

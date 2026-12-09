@@ -23,11 +23,11 @@ export class Game {
     this.state = 'menu';
     this.player = new Player();
     this.levelNumber = 1;
-    this.unlockedLevel = 1;
     this.current = new Current(this.levelNumber);
     this.fog = new Fog(this.levelNumber);
     this.hud = new HUD();
     this.progression = new Progression();
+    this.unlockedLevel = this.progression.unlockedLevel;
     this.collisions = new CollisionSystem();
     this.elapsed = 0;
     this.time = 0;
@@ -179,7 +179,8 @@ export class Game {
         this.state = 'won';
         this.finalVictory = this.levelNumber === 5;
         this.completionTime = 0;
-        this.progression.record(this.elapsed);
+        this.progression.complete(this.levelNumber, this.elapsed);
+        this.unlockedLevel = this.progression.unlockedLevel;
         }
       }
     }
@@ -219,7 +220,11 @@ export class Game {
     if (this.input.pointer.justPressed) {
       const action = this.hud.hitTest(this.input.pointer.x, this.input.pointer.y, this.state);
       if (action === 'levels') this.state = 'level-select';
-      if (action?.startsWith('level-')) { const n=Number(action.slice(6)); if(n<=this.unlockedLevel){this.levelNumber=n;this.resetLevel();this.state='playing';} }
+      if (action === 'continue') { this.levelNumber=this.progression.unlockedLevel; this.resetLevel(); this.state='playing'; }
+      if (action === 'reset-progress' && window.confirm('Reset all completed levels and return to Level 1?')) { this.progression.reset(); this.unlockedLevel=1; this.levelNumber=1; }
+      if (action === 'menu') this.state='menu';
+      if (action === 'continue') { this.levelNumber=this.progression.unlockedLevel; this.resetLevel(); this.state='playing'; }
+      if (action?.startsWith('level-')) { const n=Number(action.slice(6)); if(this.progression.isUnlocked(n)){this.levelNumber=n;this.resetLevel();this.state='playing';} }
       if (action === 'start' || action === 'restart') this.begin();
       if (action === 'restart' && this.state === 'playing') { this.resetLevel(); this.state='playing'; }
       if (action === 'resume') this.state = 'playing';
@@ -227,7 +232,7 @@ export class Game {
   }
 
   begin() {
-    if (this.state === 'won' && this.levelNumber < 5) { this.levelNumber++; this.unlockedLevel=Math.max(this.unlockedLevel,this.levelNumber); }
+    if (this.state === 'won' && this.levelNumber < 5 && this.progression.isUnlocked(this.levelNumber+1)) this.levelNumber++;
     this.resetLevel();
     this.state = 'playing';
   }
