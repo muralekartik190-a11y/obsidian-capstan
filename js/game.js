@@ -62,6 +62,7 @@ export class Game {
     this.targetDistance = Infinity;
     this.targetProgress = 0;
     this.platforms = level.platforms;
+    if (this.levelNumber >= 2) this.platforms = [{ id:'haul-route', left:22, right:938, top:388 }, { id:'upper-route', left:88, right:900, top:288 }];
     this.ladder = level.ladder;
     this.elapsed = 0;
   }
@@ -96,6 +97,7 @@ export class Game {
           this.player.notice = 'MOVE TO THE NEXT CAPSTAN STATION'; this.player.noticeTime = 2.5;
         }
         this.capstan = this.capstans[this.stationIndex];
+        this.player.interacting = this.player.interacting && this.player.isNear(this.capstan);
       }
       this.collisions.clear();
       this.hazards.forEach((h) => this.collisions.register('world', CollisionCategory.OBSTACLE | CollisionCategory.HAZARD, h.bounds, h));
@@ -161,8 +163,9 @@ export class Game {
       checkBargeHazards(this.barge, this.hazards, dt);
       this.target = this.targets[this.targetStage];
       this.targetDistance = Math.hypot(this.barge.x - this.target.x, this.barge.y - this.target.y);
-      const aligned = Math.abs(this.barge.x-this.target.x) <= this.target.width/2-this.barge.width/2 + 5 &&
-        Math.abs(this.barge.y-this.target.y) <= this.target.height/2-this.barge.height/2 + 5;
+      const aligned = this.target.width >= this.barge.width && this.target.height >= this.barge.height &&
+        Math.abs(this.barge.x-this.target.x) <= (this.target.width-this.barge.width)/2 + 5 &&
+        Math.abs(this.barge.y-this.target.y) <= (this.target.height-this.barge.height)/2 + 5;
       const settled = Math.hypot(this.barge.vx,this.barge.vy) <= this.target.requiredSpeed;
       this.targetHold = aligned && settled ? this.targetHold + dt : Math.max(0, this.targetHold - dt * 2);
       this.targetProgress = Math.min(1, this.targetHold / this.target.settleTime);

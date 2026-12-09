@@ -63,6 +63,7 @@ export class Chain {
 
   resolveObstacles(obstacles) {
     for (const p of this.points.slice(1, -1)) for (const o of obstacles) {
+      if (o.kind === 'cleavage' && !o.dangerous) continue;
       const cx = clamp(p.x, o.x - o.width / 2, o.x + o.width / 2);
       const cy = clamp(p.y, o.y - o.height / 2, o.y + o.height / 2);
       let dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
