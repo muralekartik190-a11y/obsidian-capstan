@@ -4,6 +4,7 @@ import { Chain } from './chain.js';
 import { Barge } from './barge.js';
 import { updateBargePhysics } from './physics.js';
 import { checkBargeHazards } from './collision.js';
+import { CollisionSystem, CollisionCategory } from './collision.js';
 import { Current } from './current.js';
 import { Fog } from './fog.js';
 import { HUD } from './hud.js';
@@ -26,6 +27,7 @@ export class Game {
     this.fog = new Fog();
     this.hud = new HUD();
     this.progression = new Progression();
+    this.collisions = new CollisionSystem();
     this.elapsed = 0;
     this.time = 0;
     this.lastRatchetSoundStep = 0;
@@ -72,7 +74,10 @@ export class Game {
     if (this.state === 'playing') {
       this.elapsed += dt;
       this.player.update(this.input, dt, this.platforms, this.ladder, this.capstan);
-      const nearCapstan = this.player.isNear(this.capstan);
+      this.collisions.clear();
+      this.hazards.forEach((h) => this.collisions.register('world', CollisionCategory.OBSTACLE | CollisionCategory.HAZARD, h.bounds, h));
+      this.platforms.forEach((p) => this.collisions.register('platforms', CollisionCategory.PLATFORM, { left:p.left, right:p.right, top:p.top, bottom:p.top+6 }, p));
+      const nearCapstan = this.collisions.overlaps(this.player.bounds, { left:this.capstan.x-this.capstan.interactionZone.radius, right:this.capstan.x+this.capstan.interactionZone.radius, top:this.capstan.y-this.capstan.interactionZone.radius, bottom:this.capstan.y+this.capstan.interactionZone.radius });
       const pointerOnCapstan = this.capstan.containsPoint(this.input.pointer.x, this.input.pointer.y);
 
       if (this.input.consumePressed('e')) {

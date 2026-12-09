@@ -22,10 +22,12 @@ export class Player {
     return this.footY - this.height / 2;
   }
 
+  get bounds() { return { left: this.x-this.width/2, right: this.x+this.width/2, top: this.footY-this.height, bottom: this.footY }; }
+
   isNear(mechanism) {
     const zone = mechanism.interactionZone;
     return !this.onLadder &&
-      Math.hypot(this.x - zone.x, this.centerY - zone.y) <= zone.radius;
+      this.x >= zone.x-zone.radius && this.x <= zone.x+zone.radius && this.centerY >= zone.y-zone.radius && this.centerY <= zone.y+zone.radius;
   }
 
   update(input, dt, platforms, ladder, capstan) {
