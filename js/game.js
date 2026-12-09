@@ -49,6 +49,11 @@ export class Game {
     this.chain = new Chain();
     this.hazards = level.hazards;
     this.dock = level.dock;
+    this.target = level.target;
+    this.targetHold = 0;
+    this.completionTime = 0;
+    this.targetDistance = Infinity;
+    this.targetProgress = 0;
     this.platforms = level.platforms;
     this.ladder = level.ladder;
     this.elapsed = 0;
@@ -129,13 +134,21 @@ export class Game {
       const chainEnd = { x: this.barge.x - 42, y: this.barge.y - 20 };
       this.chain.update(dt, this.capstan.chainAttachment, chainEnd, this.capstan.ropeLength, this.player.cranking, this.hazards);
       checkBargeHazards(this.barge, this.hazards, dt);
+      this.targetDistance = Math.hypot(this.barge.x - this.target.x, this.barge.y - this.target.y);
+      const aligned = Math.abs(this.barge.x-this.target.x) <= this.target.width/2-this.barge.width/2 + 5 &&
+        Math.abs(this.barge.y-this.target.y) <= this.target.height/2-this.barge.height/2 + 5;
+      const settled = Math.hypot(this.barge.vx,this.barge.vy) <= this.target.requiredSpeed;
+      this.targetHold = aligned && settled ? this.targetHold + dt : Math.max(0, this.targetHold - dt * 2);
+      this.targetProgress = Math.min(1, this.targetHold / this.target.settleTime);
       if (this.barge.hull <= 0 || this.barge.x > WIDTH + 90 || this.barge.y < 280 || this.barge.y > 460) {
         this.state = 'lost';
-      } else if (this.barge.x < this.dock.x + 76 && Math.abs(this.barge.y - this.dock.y) < 56) {
+      } else if (this.targetProgress >= 1) {
         this.state = 'won';
+        this.completionTime = 0;
         this.progression.record(this.elapsed);
       }
     }
+    if (this.state === 'won') this.completionTime += dt;
   }
 
   playRatchetSound() {
@@ -191,6 +204,7 @@ export class Game {
     this.renderWorld(ctx);
     this.current.render(ctx);
     this.renderDock(ctx);
+    this.renderTarget(ctx);
     for (const hazard of this.hazards) hazard.render(ctx);
     this.chain.render(ctx);
     this.capstan.render(ctx, this.player.nearCapstan, this.player.cranking);

@@ -5,6 +5,7 @@ export function createLevel() {
     start: { x: 785, y: 360 },
     capstan: { x: 132, y: 355 },
     dock: { x: 176, y: 356, width: 168, height: 102 },
+    target: { x: 176, y: 356, width: 98, height: 70, requiredSpeed: 13, settleTime: 1.1 },
     platforms: [
       { id: 'station', left: 22, right: 246, top: 388 },
       { id: 'quay', left: 88, right: 267, top: 288 },
