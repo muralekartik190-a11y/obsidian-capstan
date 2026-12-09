@@ -23,6 +23,7 @@ export class Game {
     this.state = 'menu';
     this.player = new Player();
     this.levelNumber = 1;
+    this.unlockedLevel = 1;
     this.current = new Current(this.levelNumber);
     this.fog = new Fog(this.levelNumber);
     this.hud = new HUD();
@@ -209,20 +210,24 @@ export class Game {
       else if (this.state === 'paused') this.state = 'playing';
     }
     if (this.input.consumePressed('enter') || this.input.consumePressed(' ')) {
-      if (this.state === 'menu' || this.state === 'won' || this.state === 'lost') this.begin();
+      if (this.state === 'menu') this.state = 'level-select';
+      else if (this.state === 'won' || this.state === 'lost') this.begin();
       else if (this.state === 'paused') this.state = 'playing';
     }
     if (this.input.consumePressed('r') && (this.state === 'won' || this.state === 'lost')) this.begin();
 
     if (this.input.pointer.justPressed) {
       const action = this.hud.hitTest(this.input.pointer.x, this.input.pointer.y, this.state);
+      if (action === 'levels') this.state = 'level-select';
+      if (action?.startsWith('level-')) { const n=Number(action.slice(6)); if(n<=this.unlockedLevel){this.levelNumber=n;this.resetLevel();this.state='playing';} }
       if (action === 'start' || action === 'restart') this.begin();
+      if (action === 'restart' && this.state === 'playing') { this.resetLevel(); this.state='playing'; }
       if (action === 'resume') this.state = 'playing';
     }
   }
 
   begin() {
-    if (this.state === 'won' && this.levelNumber < 5) this.levelNumber++;
+    if (this.state === 'won' && this.levelNumber < 5) { this.levelNumber++; this.unlockedLevel=Math.max(this.unlockedLevel,this.levelNumber); }
     this.resetLevel();
     this.state = 'playing';
   }

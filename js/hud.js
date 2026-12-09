@@ -6,9 +6,14 @@ export class HUD {
   }
 
   hitTest(x, y, state) {
+    if (state === 'level-select') {
+      const index = Math.floor((y - 260) / 48);
+      return x >= 350 && x <= 610 && index >= 0 && index < 5 ? `level-${index+1}` : null;
+    }
+    if (state === 'playing' && x >= 884 && y >= 18 && y <= 42) return 'restart';
     const b = this.actionButton;
     if (x < b.x || x > b.x + b.width || y < b.y || y > b.y + b.height) return null;
-    if (state === 'menu') return 'start';
+    if (state === 'menu') return x >= 362 && x <= 598 ? 'levels' : null;
     if (state === 'paused') return 'resume';
     if (state === 'won' || state === 'lost') return 'restart';
     return null;
@@ -19,6 +24,7 @@ export class HUD {
       this.renderPlaying(ctx, game);
       return;
     }
+    if (game.state === 'level-select') { this.renderLevelSelect(ctx, game); return; }
     if (game.state === 'menu') this.renderPanel(ctx, 'VITRIC-EDGE', 'CAPSTAN RUN', 'Haul the barge through the obsidian quarry.', 'BEGIN THE HAUL', 'A / D MOVE  ·  W / S CLIMB  ·  E ENGAGE  ·  SPACE RATCHET');
     if (game.state === 'paused') this.renderPanel(ctx, 'PAUSED', 'THE CURRENT HOLDS', 'Take a breath. The chain is still yours.', 'RESUME VOYAGE', 'PRESS ESC TO RETURN TO THE WATER');
     if (game.state === 'won') this.renderPanel(ctx, game.finalVictory ? 'QUARRY CONQUERED' : 'PASSAGE CLEARED', game.finalVictory ? 'THE FINAL HAUL' : 'THE QUAY IS YOURS', `Haul time  ${game.elapsed.toFixed(1)}s     Hull  ${Math.ceil(game.barge.hull)}%`, 'PLAY AGAIN', 'BEST HAUL  ' + game.progression.bestTimeText());
@@ -27,6 +33,8 @@ export class HUD {
 
   renderPlaying(ctx, game) {
     ctx.save();
+    ctx.fillStyle='rgba(8,22,25,.76)'; ctx.fillRect(24,106,290,25);
+    ctx.fillStyle='#d2c080'; ctx.font='bold 10px Consolas, monospace'; ctx.fillText(`LEVEL ${game.levelNumber}  ·  ${['QUARRY INTRO','MULTI-NODE','CURRENT PRESSURE','SHATTERING QUARRY','FINAL QUARRY'][game.levelNumber-1]}`,40,123);
     const lesson = ['Move toward the capstan','Interact with the capstan','Operate the ratchet','Observe chain tension','Haul the barge','Compensate for the current','Reach the target'];
     if (game.levelNumber === 1 && game.tutorialStep < lesson.length) {
       ctx.fillStyle='rgba(8,22,25,.82)'; ctx.fillRect(326,22,330,48);
@@ -59,6 +67,7 @@ export class HUD {
     ctx.textAlign = 'right';
     ctx.fillStyle = '#a9b8a9';
     ctx.fillText('ESC  PAUSE', 930, 38);
+    ctx.fillStyle='rgba(8,22,25,.75)'; ctx.fillRect(884,43,52,20); ctx.textAlign='center'; ctx.fillStyle='#d2ddc7'; ctx.font='8px Consolas, monospace'; ctx.fillText('RESTART R',910,57);
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(8, 22, 25, .75)'; ctx.fillRect(748, 101, 188, 30);
     ctx.strokeStyle = 'rgba(171,190,160,.24)'; ctx.strokeRect(748, 101, 188, 30);
@@ -123,6 +132,14 @@ export class HUD {
     ctx.font = '10px Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.fillText(game.interactionPrompt(), 480, 533);
+    ctx.restore();
+  }
+
+  renderLevelSelect(ctx, game) {
+    this.renderPanel(ctx,'VOYAGE CHART','SELECT A QUARRY','Complete each passage to unlock the next level.','BACK TO MENU','CLICK AN UNLOCKED PASSAGE');
+    ctx.save();
+    const names=['Quarry Introduction','Multi-Node Quarry','Current Pressure','Shattering Quarry','Final Quarry Challenge'];
+    for(let i=0;i<5;i++) { const y=260+i*48, unlocked=i<=(game.unlockedLevel||1); ctx.fillStyle=unlocked?'#334844':'#202c2c'; ctx.fillRect(350,y,260,38); ctx.strokeStyle=unlocked?'#bdad72':'#59625d'; ctx.strokeRect(350,y,260,38); ctx.fillStyle=unlocked?'#eef0df':'#89918a'; ctx.textAlign='left'; ctx.font='11px Consolas, monospace'; ctx.fillText(`${i+1}. ${names[i]}${unlocked?'':'  ·  LOCKED'}`,364,y+24); }
     ctx.restore();
   }
 
