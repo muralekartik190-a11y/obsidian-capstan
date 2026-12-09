@@ -23,9 +23,16 @@ export class Capstan {
     return { anchorX, anchorY, distance, shortened };
   }
 
-  render(ctx) {
+  render(ctx, inRange = false, operating = false) {
     ctx.save();
     ctx.translate(this.x, this.y);
+    if (inRange) {
+      ctx.strokeStyle = operating ? 'rgba(230, 190, 112, .68)' : 'rgba(182, 203, 160, .42)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.fillStyle = 'rgba(7, 15, 18, .42)';
     ctx.beginPath(); ctx.ellipse(0, 30, 52, 13, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#374342';

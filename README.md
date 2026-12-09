@@ -16,6 +16,8 @@ The game uses no external engine, packages, fonts, or image assets.
 
 ## Controls
 
-- Hold **Space** or **E**, or hold the mouse button over the winch, to crank in the chain.
-- Use **W/S** or **Up/Down** to steer the barge through the reefs.
+- Use **A/D** or **Left/Right** to move along the station platform.
+- Use **W/Up** and **S/Down** at the ladder to climb between the station and quay.
+- Press **E** near the capstan to engage; hold **Space** to operate its ratchet. Press **S** or **E** again to release.
+- Hold the mouse button over the capstan to select and operate it.
 - Press **Escape** to pause or resume. Press **R** to retry after a run.

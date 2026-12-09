@@ -36,11 +36,14 @@ export class Game {
 
   resetLevel() {
     const level = createLevel();
+    this.player = new Player();
     this.capstan = new Capstan(level.capstan.x, level.capstan.y);
     this.barge = new Barge(level.start);
     this.chain = new Chain();
     this.hazards = level.hazards;
     this.dock = level.dock;
+    this.platforms = level.platforms;
+    this.ladder = level.ladder;
     this.elapsed = 0;
   }
 
@@ -64,13 +67,36 @@ export class Game {
     this.handleGlobalInput();
     if (this.state === 'playing') {
       this.elapsed += dt;
-      this.player.update(this.input, dt);
-      const nearWinch = Math.hypot(this.input.pointer.x - this.capstan.x, this.input.pointer.y - this.capstan.y) < 70;
-      const cranking = this.input.isDown(' ', 'e') || (this.input.pointer.down && nearWinch);
-      this.player.cranking = cranking;
-      this.capstan.update(dt, cranking, this.barge);
-      this.chain.update(dt, cranking);
-      updateBargePhysics(this.barge, this.capstan, this.current, this.player, dt);
+      this.player.update(this.input, dt, this.platforms, this.ladder, this.capstan);
+      const nearCapstan = this.player.isNear(this.capstan);
+      const pointerOnCapstan = Math.hypot(
+        this.input.pointer.x - this.capstan.x,
+        this.input.pointer.y - this.capstan.y,
+      ) <= this.capstan.radius + 13;
+
+      if (this.input.consumePressed('e')) {
+        if (nearCapstan) {
+          this.player.interacting = !this.player.interacting;
+        } else {
+          this.player.notice = 'MOVE CLOSER TO THE CAPSTAN';
+          this.player.noticeTime = 1.6;
+        }
+      }
+      if (this.input.isDown('s', 'arrowdown')) this.player.interacting = false;
+      if (this.input.pointer.justPressed && pointerOnCapstan && nearCapstan) {
+        this.player.interacting = true;
+      }
+      if (!nearCapstan || this.player.onLadder) this.player.interacting = false;
+
+      const repositioning = this.input.isDown('a', 'd', 'arrowleft', 'arrowright');
+      const operating = this.player.interacting && !repositioning;
+      this.player.cranking = operating &&
+        (this.input.isDown(' ') || (this.input.pointer.down && pointerOnCapstan));
+      this.player.nearCapstan = nearCapstan;
+      this.player.state = operating ? 'operate' : this.player.state;
+      this.capstan.update(dt, this.player.cranking, this.barge);
+      this.chain.update(dt, this.player.cranking);
+      updateBargePhysics(this.barge, this.capstan, this.current, dt);
       checkBargeHazards(this.barge, this.hazards, dt);
       if (this.barge.hull <= 0 || this.barge.x > WIDTH + 90 || this.barge.y < 280 || this.barge.y > 460) {
         this.state = 'lost';
@@ -119,11 +145,21 @@ export class Game {
     for (const hazard of this.hazards) hazard.render(ctx);
     const end = { x: this.barge.x - 42, y: this.barge.y - 20 };
     this.chain.render(ctx, { x: this.capstan.x + 20, y: this.capstan.y }, end, Math.max(0, this.capstan.ropeLength - Math.hypot(end.x - this.capstan.x, end.y - this.capstan.y)));
-    this.capstan.render(ctx);
+    this.capstan.render(ctx, this.player.nearCapstan, this.player.cranking);
     this.barge.render(ctx, this.time);
+    this.player.render(ctx);
     this.fog.render(ctx);
     this.renderEnvironment(ctx);
     this.hud.render(ctx, this);
+  }
+
+  interactionPrompt() {
+    if (this.player.noticeTime > 0) return this.player.notice;
+    if (this.player.onLadder) return 'W / ↑ CLIMB  ·  S / ↓ DESCEND';
+    if (this.player.cranking) return 'RATCHET IN MOTION  ·  RELEASE SPACE TO REST';
+    if (this.player.interacting) return 'CAPSTAN ENGAGED  ·  HOLD SPACE TO RATCHET  ·  S RELEASES';
+    if (this.player.nearCapstan) return 'E ENGAGE  ·  HOLD SPACE TO RATCHET  ·  CLICK THE WINCH';
+    return 'A / D MOVE  ·  W / ↑ CLIMB AT LADDER  ·  APPROACH THE CAPSTAN';
   }
 
   renderWorld(ctx) {
@@ -402,6 +438,15 @@ export class Game {
       ctx.fillStyle = '#ead39d';
       ctx.beginPath(); ctx.arc(x, 275, 2, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#c8a772';
+    }
+
+    ctx.strokeStyle = '#252f31';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(238, 292); ctx.lineTo(238, 389); ctx.moveTo(250, 292); ctx.lineTo(250, 389); ctx.stroke();
+    ctx.strokeStyle = '#9b8a69';
+    ctx.lineWidth = 2;
+    for (let y = 299; y < 388; y += 13) {
+      ctx.beginPath(); ctx.moveTo(238, y); ctx.lineTo(250, y); ctx.stroke();
     }
 
     const platformY = 399;

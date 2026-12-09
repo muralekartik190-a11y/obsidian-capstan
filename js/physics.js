@@ -1,6 +1,5 @@
-export function updateBargePhysics(barge, capstan, current, player, dt) {
-  const steering = player.steering;
-  barge.vy += (steering * 148 + (current.verticalAt(barge.x, barge.y) - barge.vy) * 0.48) * dt;
+export function updateBargePhysics(barge, capstan, current, dt) {
+  barge.vy += (current.verticalAt(barge.x, barge.y) - barge.vy) * 1.8 * dt;
   barge.vy *= Math.pow(0.94, dt * 60);
   barge.vy = Math.max(-118, Math.min(118, barge.vy));
   barge.y += barge.vy * dt;

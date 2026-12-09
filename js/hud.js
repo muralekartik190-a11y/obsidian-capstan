@@ -19,7 +19,7 @@ export class HUD {
       this.renderPlaying(ctx, game);
       return;
     }
-    if (game.state === 'menu') this.renderPanel(ctx, 'VITRIC-EDGE', 'CAPSTAN RUN', 'Haul the barge through the glasswater.', 'BEGIN THE HAUL', 'SPACE / CLICK TO CRANK  ·  W/S TO STEER');
+    if (game.state === 'menu') this.renderPanel(ctx, 'VITRIC-EDGE', 'CAPSTAN RUN', 'Haul the barge through the obsidian quarry.', 'BEGIN THE HAUL', 'A / D MOVE  ·  E ENGAGE  ·  SPACE RATCHET');
     if (game.state === 'paused') this.renderPanel(ctx, 'PAUSED', 'THE CURRENT HOLDS', 'Take a breath. The chain is still yours.', 'RESUME VOYAGE', 'PRESS ESC TO RETURN TO THE WATER');
     if (game.state === 'won') this.renderPanel(ctx, 'PASSAGE CLEARED', 'THE QUAY IS YOURS', `Haul time  ${game.elapsed.toFixed(1)}s     Hull  ${Math.ceil(game.barge.hull)}%`, 'HAUL AGAIN', 'BEST HAUL  ' + game.progression.bestTimeText());
     if (game.state === 'lost') this.renderPanel(ctx, 'CHAIN ADRIFT', 'THE BARGE IS LOST', 'The glasswater has taken its toll.', 'TRY AGAIN', 'A CLEARER LINE MAY CARRY YOU THROUGH');
@@ -44,12 +44,15 @@ export class HUD {
     ctx.fillStyle = '#a9b8a9';
     ctx.fillText('ESC  PAUSE', 930, 38);
     ctx.textAlign = 'left';
-    if (!game.player.cranking && game.elapsed < 7) {
-      ctx.fillStyle = 'rgba(9, 24, 26, .62)';
-      ctx.fillRect(315, 510, 330, 34);
-      ctx.fillStyle = '#d2ddc7'; ctx.textAlign = 'center';
-      ctx.fillText('HOLD SPACE OR CLICK THE WINCH TO PULL', 480, 532);
-    }
+    ctx.fillStyle = 'rgba(8, 22, 25, .78)';
+    ctx.fillRect(225, 510, 510, 36);
+    ctx.strokeStyle = 'rgba(171, 190, 160, .24)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(225, 510, 510, 36);
+    ctx.fillStyle = game.player.interacting ? '#e2c58a' : '#d2ddc7';
+    ctx.font = '10px Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(game.interactionPrompt(), 480, 533);
     ctx.restore();
   }
 
