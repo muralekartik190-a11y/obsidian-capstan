@@ -27,6 +27,13 @@ export class HUD {
 
   renderPlaying(ctx, game) {
     ctx.save();
+    const lesson = ['Move toward the capstan','Interact with the capstan','Operate the ratchet','Observe chain tension','Haul the barge','Compensate for the current','Reach the target'];
+    if (game.levelNumber === 1 && game.tutorialStep < lesson.length) {
+      ctx.fillStyle='rgba(8,22,25,.82)'; ctx.fillRect(326,22,330,48);
+      ctx.strokeStyle='rgba(209,190,130,.55)'; ctx.strokeRect(326,22,330,48);
+      ctx.fillStyle='#d2c080'; ctx.font='9px Consolas, monospace'; ctx.textAlign='center'; ctx.fillText(`LESSON ${game.tutorialStep+1} / 7`,491,39);
+      ctx.fillStyle='#eef0df'; ctx.font='12px Consolas, monospace'; ctx.fillText(lesson[game.tutorialStep],491,58); ctx.textAlign='left';
+    }
     ctx.fillStyle = 'rgba(8, 22, 25, .66)';
     ctx.fillRect(24, 22, 290, 76);
     ctx.fillStyle = '#e6e9d8';
@@ -65,6 +72,14 @@ export class HUD {
     ctx.fillStyle = game.fog.warning ? '#e5c27b' : '#b9cfb8'; ctx.font = '9px Consolas, monospace';
     ctx.fillText(`VISIBILITY ${Math.round(game.fog.visibility)}%`,760,155);
     if (game.fog.warning) { ctx.fillStyle='#e5c27b'; ctx.fillText('FOG BANK',867,155); }
+    const targetVisible = game.fog.targetVisibilityAt(game.target.x, game.target.y);
+    ctx.fillStyle = 'rgba(8,22,25,.75)'; ctx.fillRect(748,170,188,42);
+    ctx.strokeStyle = 'rgba(171,190,160,.24)'; ctx.strokeRect(748,170,188,42);
+    ctx.fillStyle = '#d9c788'; ctx.font = '9px Consolas, monospace';
+    ctx.fillText(`TARGET ${Math.round(game.targetDistance)}m  VIS ${Math.round(targetVisible)}%`,760,187);
+    ctx.fillStyle = '#526762'; ctx.fillRect(760,196,164,5);
+    ctx.fillStyle = '#d9c788'; ctx.fillRect(760,196,164*game.targetProgress,5);
+    ctx.fillText(game.targetProgress > 0 ? `ALIGN ${Math.round(game.targetProgress*100)}%` : 'ALIGN BARGE IN ZONE',760,209);
 
     const stateColors = {
       idle: '#65736e',

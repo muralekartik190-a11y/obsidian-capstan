@@ -40,7 +40,7 @@ export class Game {
   }
 
   resetLevel() {
-    const level = createLevel();
+    const level = createLevel(this.levelNumber);
     this.current = new Current(this.levelNumber);
     this.fog = new Fog(this.levelNumber);
     this.player = new Player();
@@ -48,6 +48,7 @@ export class Game {
     this.barge = new Barge(level.start);
     this.chain = new Chain();
     this.hazards = level.hazards;
+    this.tutorialStep = 0;
     this.dock = level.dock;
     this.target = level.target;
     this.targetHold = 0;
@@ -84,6 +85,7 @@ export class Game {
       this.hazards.forEach((h) => this.collisions.register('world', CollisionCategory.OBSTACLE | CollisionCategory.HAZARD, h.bounds, h));
       this.platforms.forEach((p) => this.collisions.register('platforms', CollisionCategory.PLATFORM, { left:p.left, right:p.right, top:p.top, bottom:p.top+6 }, p));
       const nearCapstan = this.collisions.overlaps(this.player.bounds, { left:this.capstan.x-this.capstan.interactionZone.radius, right:this.capstan.x+this.capstan.interactionZone.radius, top:this.capstan.y-this.capstan.interactionZone.radius, bottom:this.capstan.y+this.capstan.interactionZone.radius });
+      if (this.tutorialStep === 0 && nearCapstan) this.tutorialStep = 1;
       const pointerOnCapstan = this.capstan.containsPoint(this.input.pointer.x, this.input.pointer.y);
 
       if (this.input.consumePressed('e')) {
@@ -97,6 +99,7 @@ export class Game {
           this.player.noticeTime = 1.6;
         }
       }
+      if (this.player.interacting) this.tutorialStep = Math.max(this.tutorialStep, 2);
       if (this.input.isDown('s', 'arrowdown')) this.player.interacting = false;
       if (this.input.pointer.justPressed) {
         if (!pointerOnCapstan) {
@@ -126,11 +129,15 @@ export class Game {
         engaged: this.player.interacting,
         ratchetDown: this.player.cranking,
       }, this.barge);
+      if (this.capstan.rotationSteps > 0) this.tutorialStep = Math.max(this.tutorialStep, 3);
       if (this.capstan.rotationSteps > this.lastRatchetSoundStep) {
         this.lastRatchetSoundStep = this.capstan.rotationSteps;
         this.playRatchetSound();
       }
       updateBargePhysics(this.barge, this.capstan, this.current, dt, this.chain, this.hazards);
+      if (this.barge.chainTension > 5) this.tutorialStep = Math.max(this.tutorialStep, 4);
+      if (this.barge.x < 650) this.tutorialStep = Math.max(this.tutorialStep, 5);
+      if (this.current.magnitude > 1 && this.barge.x < 500) this.tutorialStep = Math.max(this.tutorialStep, 6);
       const chainEnd = { x: this.barge.x - 42, y: this.barge.y - 20 };
       this.chain.update(dt, this.capstan.chainAttachment, chainEnd, this.capstan.ropeLength, this.player.cranking, this.hazards);
       checkBargeHazards(this.barge, this.hazards, dt);
@@ -143,6 +150,7 @@ export class Game {
       if (this.barge.hull <= 0 || this.barge.x > WIDTH + 90 || this.barge.y < 280 || this.barge.y > 460) {
         this.state = 'lost';
       } else if (this.targetProgress >= 1) {
+        this.tutorialStep = 7;
         this.state = 'won';
         this.completionTime = 0;
         this.progression.record(this.elapsed);
@@ -188,6 +196,7 @@ export class Game {
   }
 
   begin() {
+    if (this.state === 'won') this.levelNumber = Math.min(2, this.levelNumber + 1);
     this.resetLevel();
     this.state = 'playing';
   }
@@ -550,6 +559,28 @@ export class Game {
       ctx.fillStyle = '#303a39';
     }
     ctx.restore();
+  }
+
+  renderTarget(ctx) {
+    const t = this.target;
+    const visibility = this.fog.targetVisibilityAt(t.x, t.y) / 100;
+    const pulse = 1 + Math.sin(this.time * 4) * .08;
+    ctx.save(); ctx.globalAlpha = .25 + visibility * .75;
+    ctx.strokeStyle = '#d5c080'; ctx.lineWidth = 2; ctx.setLineDash([7,5]);
+    ctx.beginPath(); ctx.ellipse(t.x, t.y + 8, t.width/2, t.height/2, 0, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(221,196,126,.12)'; ctx.beginPath(); ctx.ellipse(t.x,t.y+8,t.width/2,t.height/2,0,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#f0d68e'; ctx.beginPath(); ctx.arc(t.x,t.y-34,8*pulse,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle = '#efd18a'; ctx.beginPath(); ctx.arc(t.x,t.y-34,3,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    if (this.state === 'won') {
+      const a = Math.min(1, this.completionTime);
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1-this.completionTime/1.8);
+      ctx.strokeStyle = '#f3d88f'; ctx.lineWidth = 3;
+      for (let i=0;i<3;i++) { ctx.beginPath(); ctx.arc(t.x,t.y,24+this.completionTime*85+i*12,0,Math.PI*2); ctx.stroke(); }
+      ctx.fillStyle = '#f3d88f';
+      for (let i=0;i<12;i++) { const ang=i*Math.PI/6+this.completionTime; const rad=28+this.completionTime*75; ctx.beginPath(); ctx.arc(t.x+Math.cos(ang)*rad,t.y+Math.sin(ang)*rad,2.5,0,Math.PI*2); ctx.fill(); }
+      ctx.restore();
+    }
   }
 
   renderEnvironment(ctx) {
