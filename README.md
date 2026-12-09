@@ -4,6 +4,8 @@ A single-screen HTML5 Canvas barge-hauling game set in an obsidian glass quarry,
 
 The fixed landscape scene is drawn in Canvas with faceted basalt cliffs, reflective glass seams, animated water, quarry machinery, timber-and-iron platforms, cargo, haze, and drifting particles.
 
+The capstan ratchets in visible tooth-by-tooth strokes and tracks idle, ready, rotating, locked, pulling, and released states.
+
 ## Run
 
 Serve this folder over HTTP, then open `http://localhost:8000`:

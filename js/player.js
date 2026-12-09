@@ -23,8 +23,9 @@ export class Player {
   }
 
   isNear(mechanism) {
+    const zone = mechanism.interactionZone;
     return !this.onLadder &&
-      Math.hypot(this.x - mechanism.x, this.centerY - mechanism.y) <= this.interactionRange;
+      Math.hypot(this.x - zone.x, this.centerY - zone.y) <= zone.radius;
   }
 
   update(input, dt, platforms, ladder, capstan) {

@@ -69,13 +69,13 @@ export class Game {
       this.elapsed += dt;
       this.player.update(this.input, dt, this.platforms, this.ladder, this.capstan);
       const nearCapstan = this.player.isNear(this.capstan);
-      const pointerOnCapstan = Math.hypot(
-        this.input.pointer.x - this.capstan.x,
-        this.input.pointer.y - this.capstan.y,
-      ) <= this.capstan.radius + 13;
+      const pointerOnCapstan = this.capstan.containsPoint(this.input.pointer.x, this.input.pointer.y);
 
       if (this.input.consumePressed('e')) {
-        if (nearCapstan) {
+        if (!this.capstan.available) {
+          this.player.notice = 'CAPSTAN LOCKED OUT';
+          this.player.noticeTime = 1.6;
+        } else if (nearCapstan) {
           this.player.interacting = !this.player.interacting;
         } else {
           this.player.notice = 'MOVE CLOSER TO THE CAPSTAN';
@@ -83,10 +83,22 @@ export class Game {
         }
       }
       if (this.input.isDown('s', 'arrowdown')) this.player.interacting = false;
-      if (this.input.pointer.justPressed && pointerOnCapstan && nearCapstan) {
-        this.player.interacting = true;
+      if (this.input.pointer.justPressed) {
+        if (!pointerOnCapstan) {
+          this.player.notice = 'NO CAPSTAN AT THIS LOCATION';
+          this.player.noticeTime = 1.6;
+        } else if (!nearCapstan) {
+          this.player.notice = 'MOVE CLOSER TO THE CAPSTAN';
+          this.player.noticeTime = 1.6;
+        } else if (!this.capstan.available) {
+          this.player.notice = 'CAPSTAN LOCKED OUT';
+          this.player.noticeTime = 1.6;
+        } else {
+          this.player.interacting = true;
+        }
       }
       if (!nearCapstan || this.player.onLadder) this.player.interacting = false;
+      if (!this.capstan.available) this.player.interacting = false;
 
       const repositioning = this.input.isDown('a', 'd', 'arrowleft', 'arrowright');
       const operating = this.player.interacting && !repositioning;
@@ -94,7 +106,11 @@ export class Game {
         (this.input.isDown(' ') || (this.input.pointer.down && pointerOnCapstan));
       this.player.nearCapstan = nearCapstan;
       this.player.state = operating ? 'operate' : this.player.state;
-      this.capstan.update(dt, this.player.cranking, this.barge);
+      this.capstan.update(dt, {
+        nearby: nearCapstan,
+        engaged: this.player.interacting,
+        ratchetDown: this.player.cranking,
+      }, this.barge);
       this.chain.update(dt, this.player.cranking);
       updateBargePhysics(this.barge, this.capstan, this.current, dt);
       checkBargeHazards(this.barge, this.hazards, dt);
@@ -144,7 +160,7 @@ export class Game {
     this.renderDock(ctx);
     for (const hazard of this.hazards) hazard.render(ctx);
     const end = { x: this.barge.x - 42, y: this.barge.y - 20 };
-    this.chain.render(ctx, { x: this.capstan.x + 20, y: this.capstan.y }, end, Math.max(0, this.capstan.ropeLength - Math.hypot(end.x - this.capstan.x, end.y - this.capstan.y)));
+    this.chain.render(ctx, this.capstan.chainAttachment, end, Math.max(0, this.capstan.ropeLength - Math.hypot(end.x - this.capstan.x, end.y - this.capstan.y)));
     this.capstan.render(ctx, this.player.nearCapstan, this.player.cranking);
     this.barge.render(ctx, this.time);
     this.player.render(ctx);
@@ -155,10 +171,13 @@ export class Game {
 
   interactionPrompt() {
     if (this.player.noticeTime > 0) return this.player.notice;
+    if (this.capstan.feedbackTime > 0) return this.capstan.stateFeedback;
+    if (!this.capstan.available) return 'CAPSTAN LOCKED OUT  ·  USE THE QUAY WINCH';
     if (this.player.onLadder) return 'W / ↑ CLIMB  ·  S / ↓ DESCEND';
     if (this.player.cranking) return 'RATCHET IN MOTION  ·  RELEASE SPACE TO REST';
     if (this.player.interacting) return 'CAPSTAN ENGAGED  ·  HOLD SPACE TO RATCHET  ·  S RELEASES';
-    if (this.player.nearCapstan) return 'E ENGAGE  ·  HOLD SPACE TO RATCHET  ·  CLICK THE WINCH';
+    if (this.capstan.state === 'released') return 'PAWL RELEASED  ·  E RE-ENGAGE THE CAPSTAN';
+    if (this.player.nearCapstan) return 'READY  ·  E ENGAGE  ·  HOLD SPACE TO RATCHET  ·  CLICK WINCH';
     return 'A / D MOVE  ·  W / ↑ CLIMB AT LADDER  ·  APPROACH THE CAPSTAN';
   }
 
