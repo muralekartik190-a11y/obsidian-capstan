@@ -1,0 +1,55 @@
+:root {
+  color-scheme: dark;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #09171d;
+  color: #e7f0e9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background:
+    radial-gradient(ellipse at 48% 47%, rgba(35, 78, 76, .2), transparent 55%),
+    #09171d;
+}
+
+.game-shell { width: min(1120px, 100%); }
+.masthead, .page-footer { display: flex; align-items: center; justify-content: space-between; }
+.masthead { padding: 0 2px 18px; }
+.brand { display: inline-flex; gap: 12px; align-items: center; color: inherit; text-decoration: none; }
+.brand-mark {
+  width: 38px; height: 38px; display: grid; place-items: center;
+  border: 1px solid #718e7d; color: #d7ecb4; font-weight: 800; font-size: 19px;
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
+}
+.brand strong, .brand small { display: block; letter-spacing: .13em; }
+.brand strong { font-size: 12px; font-weight: 800; }
+.brand small, .edition, .page-footer { font-family: Consolas, 'Courier New', monospace; }
+.brand small { margin-top: 3px; color: #8ca49b; font-size: 9px; letter-spacing: .19em; }
+.edition { margin: 0; color: #809790; font-size: 10px; letter-spacing: .14em; }
+.edition span, .page-footer i { color: #d6bd77; font-style: normal; }
+.game-frame {
+  overflow: hidden;
+  border: 1px solid rgba(164, 194, 169, .29);
+  background: #132d32;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .35), 0 0 0 5px rgba(202, 226, 190, .025);
+  aspect-ratio: 8 / 5;
+}
+canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.page-footer { padding: 15px 2px 0; color: #6f8883; font-size: 9px; letter-spacing: .11em; }
+.page-footer span:last-child { color: #9aada2; }
+
+@media (max-width: 650px) {
+  body { padding: 16px 10px; }
+  .masthead { padding-bottom: 12px; }
+  .edition { font-size: 8px; }
+  .page-footer { align-items: flex-start; gap: 8px; flex-direction: column; font-size: 8px; }
+}
