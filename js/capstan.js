@@ -26,21 +26,34 @@ export class Capstan {
   render(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.fillStyle = '#172d2a';
-    ctx.beginPath(); ctx.ellipse(0, 23, 58, 18, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#856b47';
-    ctx.fillRect(-9, -18, 18, 44);
-    ctx.fillStyle = '#c9a66c';
-    ctx.beginPath(); ctx.ellipse(0, -19, 17, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(7, 15, 18, .42)';
+    ctx.beginPath(); ctx.ellipse(0, 30, 52, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#374342';
+    ctx.fillRect(-22, 16, 44, 9);
+    ctx.fillStyle = '#68736c';
+    ctx.fillRect(-19, 13, 38, 4);
+    ctx.fillStyle = '#76583e';
+    ctx.fillRect(-9, -18, 18, 34);
+    ctx.fillStyle = '#b88c57';
+    ctx.beginPath(); ctx.ellipse(0, -18, 17, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#323c3b';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(0, -18, 25, 12, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.save();
     ctx.rotate(this.angle);
-    ctx.strokeStyle = '#d1b782'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#374342'; ctx.lineWidth = 10; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-37, 0); ctx.lineTo(37, 0); ctx.moveTo(0, -37); ctx.lineTo(0, 37); ctx.stroke();
-    ctx.fillStyle = '#5e4935'; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#dbbd81'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#c3a36c'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-37, 0); ctx.lineTo(37, 0); ctx.moveTo(0, -37); ctx.lineTo(0, 37); ctx.stroke();
+    ctx.fillStyle = '#48504a'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d5b879'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    ctx.strokeStyle = '#314744'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.ellipse(0, -19, 24, 11, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#9b7449';
+    ctx.fillRect(-5, 23, 10, 4);
+    ctx.fillStyle = '#d3b479';
+    for (const x of [-15, 15]) {
+      ctx.beginPath(); ctx.arc(x, 20, 2, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.restore();
   }
 }

@@ -47,6 +47,11 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .page-footer { padding: 15px 2px 0; color: #6f8883; font-size: 9px; letter-spacing: .11em; }
 .page-footer span:last-child { color: #9aada2; }
 
+@media (max-height: 860px) {
+  body { padding: 18px; }
+  .game-shell { width: min(1120px, 100%, calc((100vh - 130px) * 1.6)); }
+}
+
 @media (max-width: 650px) {
   body { padding: 16px 10px; }
   .masthead { padding-bottom: 12px; }

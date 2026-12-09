@@ -1,6 +1,8 @@
 # Vitric-Edge Capstan
 
-A single-screen HTML5 Canvas barge-hauling game built with vanilla JavaScript and CSS.
+A single-screen HTML5 Canvas barge-hauling game set in an obsidian glass quarry, built with vanilla JavaScript and CSS.
+
+The fixed landscape scene is drawn in Canvas with faceted basalt cliffs, reflective glass seams, animated water, quarry machinery, timber-and-iron platforms, cargo, haze, and drifting particles.
 
 ## Run
 

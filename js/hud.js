@@ -71,7 +71,7 @@ export class HUD {
     ctx.fillStyle = '#91a69b'; ctx.font = '10px Consolas, monospace';
     ctx.fillText(footer, 480, 468);
     ctx.fillStyle = '#788f85'; ctx.font = '10px Consolas, monospace';
-    ctx.fillText('VITRIC-EDGE   /   GLASSWATER PASSAGE', 480, 500);
+    ctx.fillText('VITRIC-EDGE   /   OBSIDIAN GLASS QUARRY', 480, 500);
     ctx.restore();
   }
 }
