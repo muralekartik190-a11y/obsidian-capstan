@@ -45,6 +45,8 @@ export class Game {
     this.fog = new Fog(this.levelNumber);
     this.player = new Player();
     this.capstan = new Capstan(level.capstan.x, level.capstan.y);
+    this.capstans = (level.capstans || [level.capstan]).map((p) => new Capstan(p.x, p.y));
+    this.stationIndex = 0;
     this.barge = new Barge(level.start);
     this.chain = new Chain();
     this.hazards = level.hazards;
@@ -81,6 +83,15 @@ export class Game {
     if (this.state === 'playing') {
       this.elapsed += dt;
       this.player.update(this.input, dt, this.platforms, this.ladder, this.capstan);
+      if (this.levelNumber === 2) {
+        const next = this.barge.x < 350 ? 2 : this.barge.x < 610 ? 1 : 0;
+        if (next !== this.stationIndex) {
+          this.stationIndex = next;
+          this.player.interacting = false;
+          this.player.notice = 'MOVE TO THE NEXT CAPSTAN STATION'; this.player.noticeTime = 2.5;
+        }
+        this.capstan = this.capstans[this.stationIndex];
+      }
       this.collisions.clear();
       this.hazards.forEach((h) => this.collisions.register('world', CollisionCategory.OBSTACLE | CollisionCategory.HAZARD, h.bounds, h));
       this.platforms.forEach((p) => this.collisions.register('platforms', CollisionCategory.PLATFORM, { left:p.left, right:p.right, top:p.top, bottom:p.top+6 }, p));
@@ -217,6 +228,7 @@ export class Game {
     for (const hazard of this.hazards) hazard.render(ctx);
     this.chain.render(ctx);
     this.capstan.render(ctx, this.player.nearCapstan, this.player.cranking);
+    if (this.levelNumber === 2) this.capstans.forEach((station, i) => { if (i !== this.stationIndex) station.render(ctx, false); });
     this.barge.render(ctx, this.time);
     this.player.render(ctx);
     this.fog.render(ctx);

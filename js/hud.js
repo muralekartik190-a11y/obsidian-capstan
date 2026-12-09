@@ -80,6 +80,11 @@ export class HUD {
     ctx.fillStyle = '#526762'; ctx.fillRect(760,196,164,5);
     ctx.fillStyle = '#d9c788'; ctx.fillRect(760,196,164*game.targetProgress,5);
     ctx.fillText(game.targetProgress > 0 ? `ALIGN ${Math.round(game.targetProgress*100)}%` : 'ALIGN BARGE IN ZONE',760,209);
+    if (game.levelNumber === 2) {
+      ctx.fillStyle='#e5c27b'; ctx.font='9px Consolas, monospace';
+      ctx.fillText(`STATION ${game.stationIndex+1}/3  ·  HAUL TO NEXT WINCH`,760,224);
+      ctx.fillText(`FOG LIMIT ${Math.max(0,Math.round(game.fog.visibility-28))}%`,760,237);
+    }
 
     const stateColors = {
       idle: '#65736e',

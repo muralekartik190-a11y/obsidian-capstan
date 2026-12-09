@@ -1,5 +1,5 @@
-export function createLevel() {
-  return {
+export function createLevel(level = 1) {
+  const base = {
     start: { x: 785, y: 360 },
     capstan: { x: 132, y: 355 },
     dock: { x: 176, y: 356, width: 168, height: 102 },
@@ -10,5 +10,13 @@ export function createLevel() {
     ],
     ladder: { x: 244, top: 288, bottom: 388 },
     hazards: [],
+  };
+  if (level === 1) return base;
+  return { ...base,
+    start: { x: 850, y: 360 },
+    capstan: { x: 132, y: 355 },
+    capstans: [{ x: 132, y: 355 }, { x: 430, y: 395 }, { x: 690, y: 350 }],
+    anchors: [{ x: 160, y: 356 }, { x: 458, y: 395 }, { x: 718, y: 350 }],
+    target: { x: 170, y: 356, width: 112, height: 84, requiredSpeed: 10, settleTime: 1.4 },
   };
 }
