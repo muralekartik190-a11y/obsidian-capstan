@@ -53,6 +53,9 @@ export class Game {
     this.tutorialStep = 0;
     this.dock = level.dock;
     this.target = level.target;
+    this.targets = level.targets || [level.target];
+    this.targetStage = 0;
+    this.finalVictory = false;
     this.targetHold = 0;
     this.completionTime = 0;
     this.targetDistance = Infinity;
@@ -155,19 +158,28 @@ export class Game {
       const chainEnd = { x: this.barge.x - 42, y: this.barge.y - 20 };
       this.chain.update(dt, this.capstan.chainAttachment, chainEnd, this.capstan.ropeLength, this.player.cranking, this.hazards);
       checkBargeHazards(this.barge, this.hazards, dt);
+      this.target = this.targets[this.targetStage];
       this.targetDistance = Math.hypot(this.barge.x - this.target.x, this.barge.y - this.target.y);
       const aligned = Math.abs(this.barge.x-this.target.x) <= this.target.width/2-this.barge.width/2 + 5 &&
         Math.abs(this.barge.y-this.target.y) <= this.target.height/2-this.barge.height/2 + 5;
       const settled = Math.hypot(this.barge.vx,this.barge.vy) <= this.target.requiredSpeed;
       this.targetHold = aligned && settled ? this.targetHold + dt : Math.max(0, this.targetHold - dt * 2);
       this.targetProgress = Math.min(1, this.targetHold / this.target.settleTime);
+      if (this.levelNumber === 5 && this.fog.targetVisibilityAt(this.target.x,this.target.y) < 18) { this.state='lost'; this.player.notice='TARGET LOST IN FOG'; }
       if (this.barge.hull <= 0 || this.barge.x > WIDTH + 90 || this.barge.y < 280 || this.barge.y > 460) {
         this.state = 'lost';
       } else if (this.targetProgress >= 1) {
+        if (this.levelNumber === 5 && this.targetStage < this.targets.length - 1) {
+          this.targetStage++; this.target = this.targets[this.targetStage]; this.targetHold=0; this.targetProgress=0;
+          this.player.notice='STAGE 1 SECURED — FINAL TARGET'; this.player.noticeTime=3;
+          this.stationIndex=2; this.capstan=this.capstans[this.stationIndex];
+        } else {
         this.tutorialStep = 7;
         this.state = 'won';
+        this.finalVictory = this.levelNumber === 5;
         this.completionTime = 0;
         this.progression.record(this.elapsed);
+        }
       }
     }
     if (this.state === 'won') this.completionTime += dt;
@@ -210,7 +222,7 @@ export class Game {
   }
 
   begin() {
-    if (this.state === 'won') this.levelNumber = Math.min(4, this.levelNumber + 1);
+    if (this.state === 'won' && this.levelNumber < 5) this.levelNumber++;
     this.resetLevel();
     this.state = 'playing';
   }

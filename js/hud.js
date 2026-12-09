@@ -21,7 +21,7 @@ export class HUD {
     }
     if (game.state === 'menu') this.renderPanel(ctx, 'VITRIC-EDGE', 'CAPSTAN RUN', 'Haul the barge through the obsidian quarry.', 'BEGIN THE HAUL', 'A / D MOVE  ·  W / S CLIMB  ·  E ENGAGE  ·  SPACE RATCHET');
     if (game.state === 'paused') this.renderPanel(ctx, 'PAUSED', 'THE CURRENT HOLDS', 'Take a breath. The chain is still yours.', 'RESUME VOYAGE', 'PRESS ESC TO RETURN TO THE WATER');
-    if (game.state === 'won') this.renderPanel(ctx, 'PASSAGE CLEARED', 'THE QUAY IS YOURS', `Haul time  ${game.elapsed.toFixed(1)}s     Hull  ${Math.ceil(game.barge.hull)}%`, 'HAUL AGAIN', 'BEST HAUL  ' + game.progression.bestTimeText());
+    if (game.state === 'won') this.renderPanel(ctx, game.finalVictory ? 'QUARRY CONQUERED' : 'PASSAGE CLEARED', game.finalVictory ? 'THE FINAL HAUL' : 'THE QUAY IS YOURS', `Haul time  ${game.elapsed.toFixed(1)}s     Hull  ${Math.ceil(game.barge.hull)}%`, 'PLAY AGAIN', 'BEST HAUL  ' + game.progression.bestTimeText());
     if (game.state === 'lost') this.renderPanel(ctx, 'CHAIN ADRIFT', 'THE BARGE IS LOST', 'The glasswater has taken its toll.', 'TRY AGAIN', 'A CLEARER LINE MAY CARRY YOU THROUGH');
   }
 
@@ -84,6 +84,11 @@ export class HUD {
       ctx.fillStyle='#e5c27b'; ctx.font='9px Consolas, monospace';
       ctx.fillText(`STATION ${game.stationIndex+1}/3  ·  HAUL TO NEXT WINCH`,760,224);
       ctx.fillText(`FOG LIMIT ${Math.max(0,Math.round(game.fog.visibility-28))}%`,760,237);
+    }
+    if (game.levelNumber === 5) {
+      ctx.fillStyle='#e5c27b'; ctx.font='bold 9px Consolas, monospace';
+      ctx.fillText(`FINAL QUARRY · TARGET ${game.targetStage+1}/${game.targets.length} · STATION ${game.stationIndex+1}/3`,760,224);
+      ctx.fillText(game.current.surgeWarning>0 ? `SURGE IN ${game.current.surgeWarning.toFixed(1)}s — TIME YOUR STROKE` : 'WATCH TENSION · MOVE BETWEEN WINCHES',760,237);
     }
 
     const stateColors = {

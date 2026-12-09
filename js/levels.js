@@ -28,6 +28,17 @@ export function createLevel(level = 1) {
     anchors: [{x:160,y:356},{x:498,y:395},{x:788,y:350}],
     target: {x:150,y:356,width:78,height:54,requiredSpeed:8,settleTime:1.5},
   };
+  if (level === 4) return { ...base, start:{x:900,y:370}, capstan:{x:132,y:355},
+    capstans:[{x:132,y:355},{x:470,y:395},{x:760,y:350}], anchors:[{x:160,y:356},{x:498,y:395},{x:788,y:350}],
+    target:{x:150,y:356,width:78,height:54,requiredSpeed:8,settleTime:1.5},
+    hazards:[new CleavagePlane(590,360,112,76,0),new CleavagePlane(330,390,96,65,9)],
+  };
+  if (level === 5) return { ...base, start:{x:930,y:370}, capstan:{x:132,y:355},
+    capstans:[{x:132,y:355},{x:455,y:395},{x:770,y:350}], anchors:[{x:160,y:356},{x:483,y:395},{x:798,y:350}],
+    targets:[{x:520,y:360,width:120,height:76,requiredSpeed:13,settleTime:1.0},{x:145,y:356,width:82,height:58,requiredSpeed:9,settleTime:1.4}],
+    target:{x:520,y:360,width:120,height:76,requiredSpeed:13,settleTime:1.0},
+    hazards:[new CleavagePlane(650,360,100,70,0),new CleavagePlane(360,390,90,64,8),new CleavagePlane(800,400,75,60,13)],
+  };
   return { ...base, start:{x:900,y:370}, capstan:{x:132,y:355},
     capstans:[{x:132,y:355},{x:470,y:395},{x:760,y:350}], anchors:[{x:160,y:356},{x:498,y:395},{x:788,y:350}],
     target:{x:150,y:356,width:78,height:54,requiredSpeed:8,settleTime:1.5},
