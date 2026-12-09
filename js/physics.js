@@ -1,16 +1,16 @@
-export function updateBargePhysics(barge, capstan, current, dt) {
+export function updateBargePhysics(barge, capstan, current, dt, chain = null) {
   barge.vy += (current.verticalAt(barge.x, barge.y) - barge.vy) * 1.8 * dt;
   barge.vy *= Math.pow(0.94, dt * 60);
   barge.vy = Math.max(-118, Math.min(118, barge.vy));
   barge.y += barge.vy * dt;
 
-  const distance = Math.hypot(barge.x - 42 - capstan.x, barge.y - capstan.y);
-  const tautness = distance - capstan.ropeLength;
+  const attachX = barge.x - 42, attachY = barge.y - 20;
+  const distance = Math.hypot(attachX - capstan.chainAttachment.x, attachY - capstan.chainAttachment.y);
+  const tautness = Math.max(0, distance - capstan.ropeLength);
   if (tautness > 0) {
-    const directionX = (barge.x - 42 - capstan.x) / distance;
-    // The moving chain constrains the hull continuously; shortening it at each
-    // ratchet stroke therefore accelerates the barge through this force path.
-    const pull = Math.min(tautness * 22, 220);
+    const directionX = (attachX - capstan.chainAttachment.x) / Math.max(distance, 1);
+    const tension = chain ? Math.min(tautness * 22, 220) : Math.min(tautness * 22, 220);
+    const pull = tension;
     barge.vx -= directionX * pull * dt;
   }
   barge.vx += current.horizontalAt(barge.x, barge.y) * dt;

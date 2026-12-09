@@ -117,8 +117,9 @@ export class Game {
         this.lastRatchetSoundStep = this.capstan.rotationSteps;
         this.playRatchetSound();
       }
-      this.chain.update(dt, this.player.cranking);
-      updateBargePhysics(this.barge, this.capstan, this.current, dt);
+      updateBargePhysics(this.barge, this.capstan, this.current, dt, this.chain);
+      const chainEnd = { x: this.barge.x - 42, y: this.barge.y - 20 };
+      this.chain.update(dt, this.capstan.chainAttachment, chainEnd, this.capstan.ropeLength, this.player.cranking, this.hazards);
       checkBargeHazards(this.barge, this.hazards, dt);
       if (this.barge.hull <= 0 || this.barge.x > WIDTH + 90 || this.barge.y < 280 || this.barge.y > 460) {
         this.state = 'lost';
@@ -183,8 +184,7 @@ export class Game {
     this.current.render(ctx);
     this.renderDock(ctx);
     for (const hazard of this.hazards) hazard.render(ctx);
-    const end = { x: this.barge.x - 42, y: this.barge.y - 20 };
-    this.chain.render(ctx, this.capstan.chainAttachment, end, Math.max(0, this.capstan.ropeLength - Math.hypot(end.x - this.capstan.x, end.y - this.capstan.y)));
+    this.chain.render(ctx);
     this.capstan.render(ctx, this.player.nearCapstan, this.player.cranking);
     this.barge.render(ctx, this.time);
     this.player.render(ctx);
