@@ -60,6 +60,11 @@ export class HUD {
     if (game.current.surge > game.current.profile.surge * .35) {
       ctx.fillStyle = '#e5c27b'; ctx.fillText('SURGE', 883, 120);
     }
+    ctx.fillStyle = 'rgba(8,22,25,.75)'; ctx.fillRect(748, 137, 188, 27);
+    ctx.strokeStyle = 'rgba(171,190,160,.24)'; ctx.strokeRect(748,137,188,27);
+    ctx.fillStyle = game.fog.warning ? '#e5c27b' : '#b9cfb8'; ctx.font = '9px Consolas, monospace';
+    ctx.fillText(`VISIBILITY ${Math.round(game.fog.visibility)}%`,760,155);
+    if (game.fog.warning) { ctx.fillStyle='#e5c27b'; ctx.fillText('FOG BANK',867,155); }
 
     const stateColors = {
       idle: '#65736e',

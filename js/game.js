@@ -24,7 +24,7 @@ export class Game {
     this.player = new Player();
     this.levelNumber = 1;
     this.current = new Current(this.levelNumber);
-    this.fog = new Fog();
+    this.fog = new Fog(this.levelNumber);
     this.hud = new HUD();
     this.progression = new Progression();
     this.collisions = new CollisionSystem();
@@ -42,6 +42,7 @@ export class Game {
   resetLevel() {
     const level = createLevel();
     this.current = new Current(this.levelNumber);
+    this.fog = new Fog(this.levelNumber);
     this.player = new Player();
     this.capstan = new Capstan(level.capstan.x, level.capstan.y);
     this.barge = new Barge(level.start);
